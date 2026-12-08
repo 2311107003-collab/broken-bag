@@ -1,4 +1,3 @@
 ultralytics
 opencv-python
 numpy
-# Windows webcam backend uses DirectShow via OpenCV.

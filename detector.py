@@ -1,30 +1,17 @@
 from ultralytics import YOLO
+from config import MODEL_PATH, CONFIDENCE
 
 class Detector:
     def __init__(self):
-        self.model = YOLO("model/best.pt")
+        self.model = YOLO(MODEL_PATH)
 
     def detect(self, frame):
-        results = self.model(frame, conf=0.8, verbose=False)
-        print(results)
-        print(results[0].boxes)
-        print("Jumlah box:", len(results[0].boxes))
-
+        results = self.model(frame, conf=CONFIDENCE, verbose=False)
         if len(results[0].boxes) == 0:
-            print("NO DETECTION")
-            return "No Detection", 0
-
-        for box in results[0].boxes:
-            print("----------------------")
-            print("Class :", int(box.cls[0]))
-            print("Conf  :", float(box.conf[0]))
-            print("XYXY  :", box.xyxy[0])
-
-        box = results[0].boxes[0]
-        cls = int(box.cls[0])
-        confidence = float(box.conf[0]) * 100
-        if self.model.names[cls] == "Broken bag":
-            label = "Broken Bag"
-        else:
-            label = "Normal Bag"
-        return label, round(confidence, 2)
+            return "No Detection", 0.0, frame
+        best_box = max(results[0].boxes, key=lambda box: float(box.conf))
+        cls = int(best_box.cls)
+        conf = float(best_box.conf)
+        label = self.model.names[cls]
+        annotated_frame = results[0].plot()
+        return label, conf, annotated_frame
