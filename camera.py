@@ -1,22 +1,16 @@
 import cv2
-from config import CAMERA_SOURCE
+from config import *
 
 class Camera:
     def __init__(self):
-        self.cap = cv2.VideoCapture(CAMERA_SOURCE, cv2.CAP_FFMPEG)
-        self.cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+        self.cap = cv2.VideoCapture(CAMERA_INDEX, cv2.CAP_DSHOW)
+        self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, FRAME_WIDTH)
+        self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, FRAME_HEIGHT)
         if not self.cap.isOpened():
-            raise Exception("Camera tidak bisa dibuka")
-        self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
-        self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+            raise Exception("Webcam tidak ditemukan")
 
     def read(self):
-        ret, frame = self.cap.read()
-        self.cap.grab()
-        ret, frame = self.cap.read()
-        if not ret:
-            return None
-        return frame
+        return self.cap.read()
 
     def release(self):
         self.cap.release()
